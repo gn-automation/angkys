@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script
+    src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+    async
+    defer>
+</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Supplier Know Your Supplier (KYS) verification form">
+  <title>Supplier Verification Form | Al-Nisr Publishing LLC</title>
+
+  <!-- =========================================================
+       01. PAGE STYLES
+       - Self-contained CSS: no external libraries are required.
+       - Colours and spacing can be changed in :root.
+  ========================================================== -->
+  <style>
+    :root {
+      --primary: #123b63;
+      --primary-2: #1d5b8f;
+      --accent: #d7a928;
+      --page: #eef3f8;
+      --surface: #ffffff;
+      --text: #172331;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #b42318;
+      --success: #067647;
+      --warning-bg: #fffaeb;
+      --focus: rgba(29, 91, 143, .22);
+      --radius: 12px;
+      --shadow: 0 10px 28px rgba(18, 59, 99, .10);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--text); background: var(--page);
+      font-family: "Segoe UI", Arial, sans-serif; line-height: 1.5;
+    }
+    .page-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff; padding: 28px 20px; border-bottom: 4px solid var(--accent);
+    }
+    .header-inner, .form-shell { max-width: 1080px; margin: auto; }
+    .page-header h1 { margin: 0 0 6px; font-size: clamp(1.55rem, 3vw, 2.15rem); }
+    .page-header p { margin: 0; opacity: .9; }
+    .form-shell { padding: 24px 16px 48px; }
+    .notice, .status {
+      border-radius: 10px; padding: 13px 15px; margin-bottom: 18px;
+    }
+    .notice { background: var(--warning-bg); border: 1px solid #fedf89; }
+    .status { display: none; font-weight: 600; }
+    .status.show { display: block; }
+    .status.info { color: #1849a9; background: #eff8ff; border: 1px solid #b2ddff; }
+    .status.success { color: var(--success); background: #ecfdf3; border: 1px solid #abefc6; }
+    .status.error { color: var(--danger); background: #fef3f2; border: 1px solid #fecdca; }
+    fieldset {
+      min-width: 0; margin: 0 0 20px; padding: 22px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    legend {
+      padding: 7px 13px; border-radius: 8px; background: var(--primary);
+      color: #fff; font-weight: 700; letter-spacing: .01em;
+    }
+    .section-note { margin: 0 0 18px; color: var(--muted); font-size: .94rem; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 20px; }
+    .field.full { grid-column: 1 / -1; }
+    label, .group-label { display: block; margin-bottom: 6px; font-weight: 650; }
+    .required::after { content: " *"; color: var(--danger); }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; color: var(--text); background: #fff;
+      border: 1px solid var(--border); border-radius: 8px; font: inherit;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      outline: 0; border-color: var(--primary-2); box-shadow: 0 0 0 4px var(--focus);
+    }
+    input[readonly] { background: #f8fafc; color: #475569; }
+    input[type="file"] { padding: 9px; }
+    .help { margin-top: 5px; color: var(--muted); font-size: .82rem; }
+    .field-error { min-height: 18px; margin-top: 4px; color: var(--danger); font-size: .82rem; }
+    [aria-invalid="true"] { border-color: var(--danger); }
+    .radio-row, .check-row { display: flex; flex-wrap: wrap; gap: 12px 22px; }
+    .radio-row label, .check-row label { display: inline-flex; gap: 8px; align-items: flex-start; font-weight: 400; }
+    .radio-row input, .check-row input { width: auto; margin-top: 4px; }
+    .statement {
+      padding: 16px; background: #f8fafc; border-left: 4px solid var(--primary-2);
+      border-radius: 8px; font-size: .93rem;
+    }
+    .statement ol { margin: 8px 0 0; padding-left: 22px; }
+    .statement p { margin: 0; }
+    .lookup-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+    .actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 22px; }
+    button {
+      min-height: 44px; padding: 10px 18px; border: 0; border-radius: 8px;
+      font: inherit; font-weight: 700; cursor: pointer;
+    }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #243447; }
+    .spinner {
+      display: none; width: 17px; height: 17px; margin-right: 8px;
+      border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+      border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -3px;
+    }
+    button.loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .footer-note { text-align: center; color: var(--muted); font-size: .84rem; margin-top: 16px; }
+    .honeypot { position: absolute !important; left: -9999px !important; }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      fieldset { padding: 17px; }
+      .lookup-row { grid-template-columns: 1fr; }
+      .actions { flex-direction: column-reverse; }
+      button { width: 100%; }
+    }
+
+  /* Header: balanced columns keep the title centered across the full width. */
+  .form-header {
+    display: grid;
+    grid-template-columns: 150px 1fr 150px;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    background: #ffffff;
+    padding: 6px 15px;
+    border-bottom: 3px solid #003B73;
+    margin-bottom: 0;
+  }
+  .logo-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-right: 15px;
+    border-right: 2px solid #003B73;
+  }
+  .company-logo {
+    width: 110px;
+    height: auto;
+    display: block;
+  }
+  .title-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .title-box h1 {
+    margin: 0;
+    color: #003B73;
+    font-size: 34px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .header-balance {
+    width: 150px;
+  }
+  @media (max-width: 720px) {
+    .form-header {
+      grid-template-columns: 105px 1fr 105px;
+      padding: 6px 8px;
+    }
+    .company-logo { width: 88px; }
+    .logo-box { padding-right: 8px; }
+    .title-box h1 { font-size: 22px; line-height: 1.2; }
+    .header-balance { width: 105px; }
+  }
+</style>
+</head>
+<body>
+  <!-- =========================================================
+       02. PAGE HEADER
+  ========================================================== -->
+  <header class="page-header">
+<div class="form-header">
+
+    <div class="logo-box">
+        <img src="https://assets.gulfnews.com/emailgnlogo.png"
+             alt="Gulf News"
+             class="company-logo">
+    </div>
+
+    <div class="title-box">
+        <h1>Supplier Verification Form</h1>
+    </div>
+
+    <div class="header-balance"></div>
+
+</div>
+  </header>
+
+  <main class="form-shell">
+    <div class="notice"><strong>Before starting:</strong> Keep your legal registration document, VAT certificate (if applicable), identity document (if applicable), and bank confirmation letter ready. Fields marked * are mandatory.</div>
+    <div id="formStatus" class="status" role="status" aria-live="polite"></div>
+
+    <!-- =========================================================
+         03. SUPPLIER FORM
+         Power Automate mapping uses each control's "name" value.
+         The supplier reference is read-only and is returned by the token lookup.
+    ========================================================== -->
+    <form id="supplierForm" novalidate enctype="multipart/form-data">
+
+      <!-- Anti-spam honeypot. Legitimate users should leave blank. -->
+      <div class="honeypot" aria-hidden="true">
+        <label for="website">Website</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <!-- =======================================================
+           04. SUPPLIER REFERENCE / TOKEN PREFILL
+           - The supplier does NOT type or search for a reference.
+           - The email link should contain an opaque token, e.g.:
+             https://yourform.example.com/?token=RANDOM_TOKEN
+           - On page load, the token is sent to the lookup flow.
+           - Power Automate validates the token, looks up SharePoint,
+             and returns the supplier reference plus available fields.
+           - Only the returned supplier reference is displayed here.
+      ======================================================== -->
+      <fieldset>
+        <legend>Supplier Reference</legend>
+        <p class="section-note">Your supplier information will be loaded automatically from the secure link provided in the invitation email.</p>
+        <div class="grid">
+          <div class="field">
+            <label for="supplierReference">Supplier Reference</label>
+            <input id="supplierReference" name="supplierReference" type="text" maxlength="50" readonly tabindex="-1" aria-readonly="true">
+            <div class="help">Reference only. This value cannot be edited.</div>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- =======================================================
+           05. SUPPLIER INFORMATION
+      ======================================================== -->
+      <fieldset>
+        <legend>Supplier Information</legend>
+        <div class="grid">
+          <div class="field">
+            <label class="required" for="supplierCategory">Supplier Category</label>
+            <select id="supplierCategory" name="supplierCategory" required>
+              <option value="">Select</option>
+              <option>UAE Company</option><option>Govt Entity</option>
+              <option>Sole proprietor / individual</option><option>Non-UAE Company</option>
+            </select>
+            <div class="help">Select the option that applies to your organization.</div><div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label class="required" for="legalEntityName">Legal Entity Name</label>
+            <input id="legalEntityName" name="legalEntityName" type="text" maxlength="100" required>
+            <div class="help">Full legal name shown on official documents.</div><div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label for="tradingName">Trading Name</label>
+            <input id="tradingName" name="tradingName" type="text" maxlength="100">
+            <div class="help">Another business name used by the supplier, if any.</div><div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label class="required" for="natureOfBusiness">Nature of Business</label>
+            <input id="natureOfBusiness" name="natureOfBusiness" type="text" maxlength="200" required>
+            <div class="help">As stated in the trade licence.</div><div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label class="required" for="registrationIdentifierType">Legal Registration Identifier Type</label>
+            <select id="registrationIdentifierType" name="registrationIdentifierType" required>
+              <option value="">Select</option><option>Trade License</option>
+              <option>Cabinet Decision</option><option>Others</option>
+            </select><div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label class="required" for="registrationIdentifierNumber">Legal Registration Identifier Number</label>
+            <input id="registrationIdentifierNumber" name="registrationIdentifierNumber" type="text" maxlength="30" required>
+            <div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label class="required" for="registrationAuthority">Legal Registration Authority Name</label>
+            <input id="registrationAuthority" name="registrationAuthority" type="text" maxlength="100" required>
+            <div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label class="required" for="trn">Tax Registration Number (TRN)</label>
+            <input id="trn" name="trn" type="text" inputmode="numeric" pattern="[0-9]{15}" maxlength="15" required>
+            <div class="help">Enter the 15-digit UAE VAT registration number.</div><div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label class="required" for="tin">Tax Identification Number (TIN)</label>
+            <input id="tin" name="tin" type="text" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required>
+            <div class="help">Enter the 10-digit tax identification number.</div><div class="field-error"></div>
+          </div>
+          <div class="field full">
+            <label class="required" for="registeredAddress">Registered Address</label>
+            <textarea id="registeredAddress" name="registeredAddress" maxlength="500" required></textarea>
+            <div class="help">As stated in official documents.</div><div class="field-error"></div>
+          </div>
+          <div class="field full">
+            <label for="operatingAddress">Business Operating Address</label>
+            <textarea id="operatingAddress" name="operatingAddress" maxlength="500"></textarea>
+            <div class="help">Complete if different from the registered address.</div><div class="field-error"></div>
+          </div>
+          <div class="field"><label class="required" for="city">City Name</label><input id="city" name="city" type="text" maxlength="50" required><div class="field-error"></div></div>
+          <div class="field"><label class="required" for="country">Country</label><input id="country" name="country" type="text" maxlength="50" required><div class="field-error"></div></div>
+          <div class="field"><label class="required" for="postalCode">Postal Code</label><input id="postalCode" name="postalCode" type="text" inputmode="numeric" pattern="[0-9]{1,10}" maxlength="10" required><div class="field-error"></div></div>
+          <div class="field"><label class="required" for="phone">Phone Number</label><input id="phone" name="phone" type="tel" maxlength="15" required placeholder="e.g. +971501234567"><div class="field-error"></div></div>
+          <div class="field"><label class="required" for="corporateEmail">Email Address</label><input id="corporateEmail" name="corporateEmail" type="email" maxlength="50" required><div class="field-error"></div></div>
+        </div>
+      </fieldset>
+
+      <!-- =======================================================
+           06. AUTHORIZED CONTACT PERSON
+      ======================================================== -->
+      <fieldset>
+        <legend>Authorized Contact Person</legend>
+        <div class="grid">
+          <div class="field"><label class="required" for="contactFullName">Full Name</label><input id="contactFullName" name="contactFullName" type="text" maxlength="100" required><div class="field-error"></div></div>
+          <div class="field"><label class="required" for="contactJobTitle">Job Title</label><input id="contactJobTitle" name="contactJobTitle" type="text" maxlength="100" required><div class="field-error"></div></div>
+          <div class="field"><label class="required" for="contactMobile">Mobile Number</label><input id="contactMobile" name="contactMobile" type="tel" maxlength="15" required><div class="field-error"></div></div>
+          <div class="field"><label for="contactEmail">Email</label><input id="contactEmail" name="contactEmail" type="text" maxlength="250"><div class="help">Separate multiple email addresses with a semicolon (;).</div><div class="field-error"></div></div>
+        </div>
+      </fieldset>
+
+      <!-- =======================================================
+           07. BANK ACCOUNT INFORMATION
+      ======================================================== -->
+      <fieldset>
+        <legend>Bank Account Information</legend>
+        <p class="section-note">Payments will only be made to an account registered under the supplier's own legal entity name.</p>
+        <div class="grid">
+          <div class="field"><label class="required" for="bankName">Bank Name</label><input id="bankName" name="bankName" type="text" maxlength="100" required><div class="field-error"></div></div>
+          <div class="field"><label class="required" for="bankBranch">Branch</label><input id="bankBranch" name="bankBranch" type="text" maxlength="50" required><div class="field-error"></div></div>
+          <div class="field full"><label class="required" for="accountHolderName">Account Holder Name</label><input id="accountHolderName" name="accountHolderName" type="text" maxlength="100" required><div class="help">Must correspond to the legal entity name.</div><div class="field-error"></div></div>
+          <div class="field"><label class="required" for="bankAccountNumber">Bank Account Number</label><input id="bankAccountNumber" name="bankAccountNumber" type="text" maxlength="20" autocomplete="off" required><div class="field-error"></div></div>
+          <div class="field"><label class="required" for="iban">IBAN Number</label><input id="iban" name="iban" type="text" maxlength="34" required style="text-transform:uppercase"><div class="field-error"></div></div>
+          <div class="field"><label class="required" for="swiftCode">SWIFT / IFSC / BIC Code</label><input id="swiftCode" name="swiftCode" type="text" maxlength="11" required style="text-transform:uppercase"><div class="field-error"></div></div>
+        </div>
+      </fieldset>
+
+      <!-- =======================================================
+           08. DOCUMENT UPLOADS
+           Files are converted to Base64 by JavaScript for a JSON
+           POST. Keep the Power Automate request-size limit in mind.
+      ======================================================== -->
+      <fieldset>
+        <legend>Upload Documents</legend>
+        <p class="section-note">Accepted formats: PDF, JPG, JPEG, PNG. Maximum 8 MB per file.</p>
+        <div class="grid">
+          <div class="field"><label class="required" for="legalRegistrationDocument">Trade License / Legal Registration Document</label><input id="legalRegistrationDocument" name="legalRegistrationDocument" type="file" accept=".pdf,.jpg,.jpeg,.png" required><div class="field-error"></div></div>
+          <div class="field"><label for="vatCertificate">VAT Registration Certificate</label><input id="vatCertificate" name="vatCertificate" type="file" accept=".pdf,.jpg,.jpeg,.png"><div class="help">Required if VAT registered.</div><div class="field-error"></div></div>
+          <div class="field"><label for="identityDocument">Emirates ID or Valid Passport</label><input id="identityDocument" name="identityDocument" type="file" accept=".pdf,.jpg,.jpeg,.png"><div class="help">For sole proprietors/individuals without a trade licence.</div><div class="field-error"></div></div>
+          <div class="field"><label for="bankConfirmationLetter">IBAN / Account Confirmation Letter</label><input id="bankConfirmationLetter" name="bankConfirmationLetter" type="file" accept=".pdf,.jpg,.jpeg,.png"><div class="field-error"></div></div>
+        </div>
+      </fieldset>
+
+      <!-- =======================================================
+           09. CHANGES WITHIN PAST 12 MONTHS
+      ======================================================== -->
+      <fieldset>
+        <legend>Changes Within the Past 12 Months</legend>
+        <div class="grid">
+          <div class="field full"><span class="group-label required">Has your registered or operating address changed more than twice?</span><div class="radio-row"><label><input type="radio" name="addressChangedTwice" value="Yes" required>Yes</label><label><input type="radio" name="addressChangedTwice" value="No">No</label></div><div class="field-error"></div></div>
+          <div class="field full"><span class="group-label required">Have your senior management or authorized representatives changed more than twice?</span><div class="radio-row"><label><input type="radio" name="managementChangedTwice" value="Yes" required>Yes</label><label><input type="radio" name="managementChangedTwice" value="No">No</label></div><div class="field-error"></div></div>
+          <div class="field full"><span class="group-label required">Have you carried out transactions materially disproportionate to the usual size or nature of your business?</span><div class="radio-row"><label><input type="radio" name="disproportionateTransactions" value="Yes" required>Yes</label><label><input type="radio" name="disproportionateTransactions" value="No">No</label></div><div class="field-error"></div></div>
+        </div>
+      </fieldset>
+
+      <!-- =======================================================
+           10. CERTIFICATION, COMMITMENTS AND PRIVACY NOTICE
+      ======================================================== -->
+      <fieldset>
+        <legend>Supplier Certification</legend>
+        <div class="statement"><p>We hereby certify and confirm the following:</p><ol><li>The registered and/or operating address stated above is correct, current, and represents the location from which business operations are genuinely conducted.</li><li>The goods and/or services supplied fall within activities permitted under the valid trade licence/company registration.</li><li>All information and supporting documents submitted for supplier verification are truthful, complete, and current as of the signing date.</li><li>The bank account detailed above is registered in the supplier’s own legal entity name and is held within the country of incorporation.</li><li>To the best of our knowledge, the supplier is not currently under investigation, subject to penalty, or convicted in relation to tax evasion in any jurisdiction.</li></ol></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Supplier Commitments</legend>
+        <div class="statement"><ol><li>Notify Al-Nisr Publishing LLC and Al-Nisr Distribution LLC in writing within 14 days of any material change to company registration, licensed activities, authorized representatives, addresses, VAT status, or banking details.</li><li>Provide updated information and documentation when supplier information is reconfirmed at least once every 12 months.</li><li>Acknowledge that payment will be made electronically to the verified account and third-party or overseas-account payments require prior written agreement.</li></ol></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>How Your Information Will Be Used</legend>
+        <div class="statement"><p>The submitted information and documents are collected to meet obligations under UAE VAT legislation and supplier due-diligence requirements. Information may be shared between Al-Nisr Publishing LLC and Al-Nisr Distribution LLC for supplier due diligence, retained as required under UAE tax law, and processed in accordance with Federal Decree-Law No. 45 of 2021 on the Protection of Personal Data. Information will not be used for another purpose or disclosed to third parties except where required by law or by the Federal Tax Authority.</p></div>
+      </fieldset>
+
+      <!-- =======================================================
+           11. DECLARATION AND AUTHORIZED REPRESENTATIVE
+      ======================================================== -->
+      <fieldset>
+        <legend>Declaration</legend>
+        <p class="section-note">I confirm that I am authorized to represent the company and that the information provided is accurate and true to the best of my knowledge. This declaration may be relied upon for the validity period of the submitted legal registration document.</p>
+        <div class="grid">
+          <div class="field"><label class="required" for="representativeName">Authorized Representative Name</label><input id="representativeName" name="representativeName" type="text" maxlength="100" required><div class="field-error"></div></div>
+          <div class="field"><label class="required" for="representativeJobTitle">Job Title</label><input id="representativeJobTitle" name="representativeJobTitle" type="text" maxlength="100" required><div class="field-error"></div></div>
+          <div class="field full"><div class="check-row"><label><input id="declarationAccepted" name="declarationAccepted" type="checkbox" required><span>I have read and accept the supplier certification, commitments, privacy notice, and declaration above.</span></label></div><div class="field-error"></div></div>
+        </div>
+        <!-- =========================================================
+              SECURITY VERIFICATION - CLOUDFLARE TURNSTILE
+            ========================================================== -->
+            <div class="field full">
+
+                <label class="required">
+                    Security Verification
+                </label>
+
+                <div
+                    class="cf-turnstile"
+                    data-sitekey="1x00000000000000000000AA"
+                    data-callback="turnstileVerified"
+                    data-expired-callback="turnstileExpired"
+                    data-error-callback="turnstileError">
+                </div>
+
+                <div class="help">
+                    Please complete the security verification before submitting.
+                </div>
+
+                <div
+                    id="turnstileError"
+                    class="field-error">
+                </div>
+</div>
+        <div class="actions">
+          <button class="btn-secondary" type="reset">Clear form</button>
+          <button class="btn-primary" id="submitButton" type="submit"><span class="spinner"></span>Submit supplier details</button>
+        </div>
+      </fieldset>
+    </form>
+    <!-- =========================================================
+     SUBMISSION SUCCESS / THANK-YOU SCREEN
+     Hidden until Power Automate confirms a successful submission.
+========================================================== -->
+<div id="thankYouPanel" style="display:none;">
+    <div style="
+        max-width:700px;
+        margin:40px auto;
+        background:#ffffff;
+        border-radius:12px;
+        padding:40px 30px;
+        text-align:center;
+        box-shadow:0 10px 28px rgba(18,59,99,.10);
+    ">
+
+        <div style="
+            width:64px;
+            height:64px;
+            margin:0 auto 20px;
+            border-radius:50%;
+            background:#ecfdf3;
+            color:#067647;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:34px;
+            font-weight:bold;
+        ">
+            ✓
+        </div>
+
+        <h2 style="color:#067647; margin:0 0 15px;">
+            Thank You
+        </h2>
+
+        <p style="font-size:16px; margin:0 0 10px;">
+            Your supplier information has been submitted successfully.
+        </p>
+
+        <p style="color:#64748b; margin:0;">
+            You may now close this browser window.
+        </p>
+
+    </div>
+</div>
+    <p class="footer-note">Do not email banking documents separately unless requested through an authorized company contact.</p>
+  </main>
+
+  <!-- =========================================================
+       12. CONFIGURATION AND JAVASCRIPT
+       IMPORTANT:
+       1) Replace LOOKUP_FLOW_URL with the HTTP endpoint that validates
+          the invitation token, looks up SharePoint, and returns one supplier object.
+       2) Replace SUBMIT_FLOW_URL with the HTTP endpoint that receives
+          the complete JSON payload.
+       3) Configure CORS on the endpoint/proxy for the hosting domain.
+  ========================================================== -->
+  <script>
+    "use strict";
+
+      /* ---------------------------------------------------------
+        CLOUDFLARE TURNSTILE STATE
+        Stores the short-lived verification token generated by
+        Cloudflare after successful security verification.
+      ---------------------------------------------------------- */
+
+      let turnstileToken = "";
+
+
+      /* ---------------------------------------------------------
+        TURNSTILE SUCCESS CALLBACK
+      ---------------------------------------------------------- */
+
+      function turnstileVerified(token) {
+
+          // Save the Cloudflare token so it can be included in the
+          // JSON payload sent to the Power Automate Submission Flow.
+          turnstileToken = token;
+
+          // Remove any previous Turnstile error message.
+          const errorBox = document.getElementById("turnstileError");
+
+          if (errorBox) {
+              errorBox.textContent = "";
+          }
+      }
+
+
+      /* ---------------------------------------------------------
+        TURNSTILE TOKEN EXPIRED
+      ---------------------------------------------------------- */
+
+      function turnstileExpired() {
+
+          // An expired token must not be submitted.
+          turnstileToken = "";
+
+          const errorBox = document.getElementById("turnstileError");
+
+          if (errorBox) {
+              errorBox.textContent =
+                  "Security verification expired. Please verify again.";
+          }
+      }
+
+
+      /* ---------------------------------------------------------
+        TURNSTILE ERROR
+      ---------------------------------------------------------- */
+
+      function turnstileError() {
+
+          turnstileToken = "";
+
+          const errorBox = document.getElementById("turnstileError");
+
+          if (errorBox) {
+              errorBox.textContent =
+                  "Security verification could not be completed. Please try again.";
+          }
+      }
+
+    const CONFIG = {
+      LOOKUP_FLOW_URL: "https://default2aff9a6f941d427ebc3e6b8404db8d.2d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/11/workflows/209c69002eda442b92c4ac93043b6f26/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=x3KImuZul0Z_BI_00cCuBrk7aesTUkoJrZYezBl7Ew4",
+      SUBMIT_FLOW_URL: "https://default2aff9a6f941d427ebc3e6b8404db8d.2d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/30/workflows/007a6bc4acce480caa6cdb0de08b95bb/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=AH44GWbDHrXHVsS1Lkuex20hKNnMVunJ85eh8yWjVZQ",
+      MAX_FILE_BYTES: 8 * 1024 * 1024,
+      ALLOWED_FILE_TYPES: ["application/pdf", "image/jpeg", "image/png"]
+    };
+
+    const form = document.getElementById("supplierForm");
+    const statusBox = document.getElementById("formStatus");
+    const submitButton = document.getElementById("submitButton");
+
+    /* ---------------------------------------------------------
+       12.1 UI HELPERS
+    ---------------------------------------------------------- */
+    function setStatus(message, type = "info") {
+      statusBox.textContent = message;
+      statusBox.className = `status show ${type}`;
+      statusBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function setLoading(button, isLoading) {
+      button.disabled = isLoading;
+      button.classList.toggle("loading", isLoading);
+    }
+
+    function clearFieldErrors() {
+      form.querySelectorAll("[aria-invalid='true']").forEach(el => el.removeAttribute("aria-invalid"));
+      form.querySelectorAll(".field-error").forEach(el => el.textContent = "");
+    }
+
+    function setFieldError(control, message) {
+      control.setAttribute("aria-invalid", "true");
+      const container = control.closest(".field");
+      const error = container?.querySelector(".field-error");
+      if (error) error.textContent = message;
+    }
+
+    /* ---------------------------------------------------------
+       12.2 FIELD VALIDATION
+    ---------------------------------------------------------- */
+    function validateForm() {
+      clearFieldErrors();
+      let valid = true;
+
+      // Native HTML validation: required, email, maxlength and pattern.
+      for (const control of form.querySelectorAll("input, select, textarea")) {
+        if (!control.checkValidity()) {
+          valid = false;
+          setFieldError(control, control.validationMessage || "Please complete this field correctly.");
+        }
+      }
+
+      // Optional multi-email field separated with semicolons.
+      const contactEmail = document.getElementById("contactEmail");
+      if (contactEmail.value.trim()) {
+        const emails = contactEmail.value.split(";").map(v => v.trim()).filter(Boolean);
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (emails.some(email => !emailPattern.test(email))) {
+          valid = false;
+          setFieldError(contactEmail, "Enter valid email addresses separated with semicolons.");
+        }
+      }
+
+      // Ensure uploaded documents use an allowed type and are <= 8 MB.
+      for (const input of form.querySelectorAll("input[type='file']")) {
+        const file = input.files[0];
+        if (!file) continue;
+        if (!CONFIG.ALLOWED_FILE_TYPES.includes(file.type)) {
+          valid = false; setFieldError(input, "Only PDF, JPG, JPEG or PNG files are allowed.");
+        } else if (file.size > CONFIG.MAX_FILE_BYTES) {
+          valid = false; setFieldError(input, "File must not exceed 8 MB.");
+        }
+      }
+
+      if (!valid) {
+        const firstInvalid = form.querySelector("[aria-invalid='true'], :invalid");
+        firstInvalid?.focus();
+        setStatus("Please correct the highlighted fields before submitting.", "error");
+      }
+      return valid;
+    }
+
+    /* ---------------------------------------------------------
+       12.3 FILE TO BASE64
+       Power Automate can use contentBytes to create a file.
+    ---------------------------------------------------------- */
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function collectFiles() {
+      const files = {};
+      for (const input of form.querySelectorAll("input[type='file']")) {
+        const file = input.files[0];
+        if (!file) { files[input.name] = null; continue; }
+        files[input.name] = {
+          fileName: file.name,
+          contentType: file.type,
+          size: file.size,
+          contentBytes: await fileToBase64(file)
+        };
+      }
+      return files;
+    }
+
+    /* ---------------------------------------------------------
+       12.4 FORM DATA TO JSON
+    ---------------------------------------------------------- */
+      async function buildPayload() {
+
+    const payload = {};
+
+    /* -----------------------------------------------------
+       SUPPLIER INVITATION TOKEN
+    ------------------------------------------------------ */
+
+    const token = getTokenFromUrl();
+
+    if (!token) {
+        throw new Error("Secure invitation token is missing.");
+    }
+
+    payload.token = token;
+
+
+    /* -----------------------------------------------------
+       CLOUDFLARE TURNSTILE TOKEN
+    ------------------------------------------------------ */
+
+    if (!turnstileToken) {
+        throw new Error(
+            "Please complete the security verification before submitting."
+        );
+    }
+
+    payload.turnstileToken = turnstileToken;
+
+
+    /* -----------------------------------------------------
+       FORM DATA
+    ------------------------------------------------------ */
+
+    const data = new FormData(form);
+      for (const [key, value] of data.entries()) {
+        if (value instanceof File) continue;
+        payload[key] = value;
+      }
+      payload.declarationAccepted = document.getElementById("declarationAccepted").checked;
+      payload.documents = await collectFiles();
+      payload.submittedOnUtc = new Date().toISOString();
+      payload.formVersion = "ANG-KYS-2026-v1";
+      return payload;
+    }
+
+    /* ---------------------------------------------------------
+       12.5 POPULATE EXISTING SUPPLIER DATA
+       The Power Automate response keys must match the control names.
+       Example: { "legalEntityName": "ABC LLC", "trn": "..." }
+    ---------------------------------------------------------- */
+    function populateForm(data) {
+      Object.entries(data || {}).forEach(([name, value]) => {
+        const controls = form.elements.namedItem(name);
+        if (!controls || value === null || value === undefined) return;
+
+        if (controls instanceof RadioNodeList) {
+          [...controls].forEach(control => control.checked = control.value === String(value));
+        } else if (controls.type !== "file" && controls.type !== "checkbox") {
+          controls.value = String(value);
+        }
+      });
+    }
+
+    /* ---------------------------------------------------------
+       12.6 TOKEN-BASED POWER AUTOMATE PREFILL
+       Expected invitation URL:
+         https://yourform.example.com/?token=OPAQUE_RANDOM_TOKEN
+
+       SECURITY MODEL:
+       - Do not put Supplier Code or SharePoint item ID in the URL.
+       - The token should be random/opaque and validated server-side.
+       - Power Automate should return 404/410 for invalid or expired tokens.
+       - Expected response keys should match form control names, e.g.:
+         {
+           "supplierReference": "SUP001",
+           "legalEntityName": "ABC Trading LLC",
+           "corporateEmail": "accounts@example.com"
+         }
+    ---------------------------------------------------------- */
+    function getTokenFromUrl() {
+      return new URLSearchParams(window.location.search).get("token")?.trim() || "";
+    }
+
+    async function loadSupplierFromToken() {
+      const token = getTokenFromUrl();
+      if (!token) {
+        setStatus("This invitation link is missing its secure token. Please use the complete link from the supplier invitation email.", "error");
+        submitButton.disabled = true;
+        return;
+      }
+      if (!CONFIG.LOOKUP_FLOW_URL || CONFIG.LOOKUP_FLOW_URL === "Removed" || CONFIG.LOOKUP_FLOW_URL.startsWith("PASTE_")) {
+        setStatus("Configure LOOKUP_FLOW_URL in the HTML JavaScript section before testing token prefill.", "error");
+        submitButton.disabled = true;
+        return;
+      }
+
+      setStatus("Loading existing supplier details...", "info");
+      try {
+        const separator = CONFIG.LOOKUP_FLOW_URL.includes("?") ? "&" : "?";
+        const response = await fetch(`${CONFIG.LOOKUP_FLOW_URL}${separator}token=${encodeURIComponent(token)}`, {
+          method: "GET",
+          headers: { "Accept": "application/json" },
+          cache: "no-store"
+        });
+        if (response.status === 404) throw new Error("The supplier invitation link is invalid.");
+        if (response.status === 410) throw new Error("The supplier invitation link has expired. Please request a new invitation.");
+        if (!response.ok) throw new Error(`Unable to load supplier data (HTTP ${response.status}).`);
+
+        const data = await response.json();
+        if (!data.supplierReference) throw new Error("The lookup response did not contain a supplier reference.");
+        populateForm(data);
+        submitButton.disabled = false;
+        setStatus("Existing supplier details loaded. Please review and complete the form.", "success");
+      } catch (error) {
+        console.error(error);
+        submitButton.disabled = true;
+        setStatus(error.message || "Unable to load supplier details from this invitation link.", "error");
+      }
+    }
+
+    // Automatically prefill as soon as the invitation page is opened.
+    window.addEventListener("DOMContentLoaded", loadSupplierFromToken);
+
+    /* ---------------------------------------------------------
+       12.7 POWER AUTOMATE SUBMISSION
+       Expected method: POST
+       Content-Type: application/json
+    ---------------------------------------------------------- */
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      /* ---------------------------------------------------------
+        REQUIRE SECURITY VERIFICATION
+      ---------------------------------------------------------- */
+
+      if (!turnstileToken) {
+
+          const errorBox = document.getElementById("turnstileError");
+
+          if (errorBox) {
+              errorBox.textContent =
+                  "Please complete the security verification before submitting.";
+          }
+
+          return;
+      }
+      if (document.getElementById("website").value) return; // Spam trap.
+      if (!validateForm()) return;
+      if (!CONFIG.SUBMIT_FLOW_URL || CONFIG.SUBMIT_FLOW_URL === "Removed" || CONFIG.SUBMIT_FLOW_URL.startsWith("PASTE_")) {
+        setStatus("Configure SUBMIT_FLOW_URL in the HTML JavaScript section before submitting.", "error");
+        return;
+      }
+
+      setLoading(submitButton, true);
+      setStatus("Preparing documents and submitting supplier details...", "info");
+      try {
+        const payload = await buildPayload();
+
+          const response = await fetch(CONFIG.SUBMIT_FLOW_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+          });
+
+          // Read the Power Automate JSON response before checking the status.
+          let result = {};
+          try {
+            result = await response.json();
+          } catch (_) {
+            // An empty successful response is acceptable.
+            result = {};
+          }
+
+          if (!response.ok) {
+            const message = result.message ||
+              `Submission failed with HTTP ${response.status}.`;
+            throw new Error(message);
+          }
+
+          // Successful submission: hide the form and show confirmation.
+          form.style.display = "none";
+          statusBox.className = "status";
+          statusBox.textContent = "";
+
+          const thankYouPanel = document.getElementById("thankYouPanel");
+          thankYouPanel.style.display = "block";
+          thankYouPanel.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        } catch (error) {
+        console.error(error);
+        setStatus(error.message || "Unable to submit. Please try again or contact the supplier support team.", "error");
+      } finally {
+        setLoading(submitButton, false);
+      }
+    });
+
+    form.addEventListener("reset", () => {
+      clearFieldErrors();
+      statusBox.className = "status";
+      statusBox.textContent = "";
+    });
+  </script>
+</body>
+</html>
