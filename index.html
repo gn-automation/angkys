@@ -193,7 +193,7 @@
   </header>
 
   <main class="form-shell">
-    <div class="notice"><strong>Before starting:</strong> Keep your legal registration document, VAT certificate (if applicable), identity document (if applicable), and bank confirmation letter ready. Fields marked * are mandatory.</div>
+    <div class="notice"><div id="beforeStartingNotice"></div><strong>Before starting:</strong> Keep your legal registration document, VAT certificate (if applicable), identity document (if applicable), and bank confirmation letter ready. Fields marked * are mandatory.</div>
     <div id="formStatus" class="status" role="status" aria-live="polite"></div>
 
     <!-- =========================================================
@@ -840,11 +840,21 @@
             throw new Error(message);
           }
 
-          // Successful submission: hide the form and show confirmation.
+          // Successful submission.
           form.style.display = "none";
+
+          // Hide the form and show confirmation.
+            const beforeStartingNotice =
+              document.getElementById("beforeStartingNotice");
+
+          if (beforeStartingNotice) {
+              beforeStartingNotice.style.display = "none";
+}
+          // Clear status message
           statusBox.className = "status";
           statusBox.textContent = "";
-
+          
+          // Show Thank You screen
           const thankYouPanel = document.getElementById("thankYouPanel");
           thankYouPanel.style.display = "block";
           thankYouPanel.scrollIntoView({
