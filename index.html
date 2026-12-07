@@ -356,6 +356,13 @@
         <p class="section-note">Accepted formats: PDF, JPG, JPEG, PNG. Maximum 8 MB per file.</p>
         <div class="grid">
           <div class="field"><label class="required" for="legalRegistrationDocument">Trade License / Legal Registration Document</label><input id="legalRegistrationDocument" name="legalRegistrationDocument" type="file" accept=".pdf,.jpg,.jpeg,.png" required><div class="field-error"></div></div>
+          <!-- Mandatory Trade License Expiry Date; used for future renewal reminders. -->
+          <div class="field">
+            <label class="required" for="tradeLicenseExpiry">Trade License Expiry Date</label>
+            <input id="tradeLicenseExpiry" name="tradeLicenseExpiry" type="date" required>
+            <div class="help">Select the expiry date shown on the trade licence.</div>
+            <div class="field-error"></div>
+          </div>
           <div class="field"><label for="vatCertificate">VAT Registration Certificate</label><input id="vatCertificate" name="vatCertificate" type="file" accept=".pdf,.jpg,.jpeg,.png"><div class="help">Required if VAT registered.</div><div class="field-error"></div></div>
           <div class="field"><label for="identityDocument">Emirates ID or Valid Passport</label><input id="identityDocument" name="identityDocument" type="file" accept=".pdf,.jpg,.jpeg,.png"><div class="help">For sole proprietors/individuals without a trade licence.</div><div class="field-error"></div></div>
           <div class="field"><label for="bankConfirmationLetter">IBAN / Account Confirmation Letter</label><input id="bankConfirmationLetter" name="bankConfirmationLetter" type="file" accept=".pdf,.jpg,.jpeg,.png"><div class="field-error"></div></div>
@@ -558,8 +565,8 @@
       }
 
     const CONFIG = {
-      LOOKUP_FLOW_URL: "Removed",
-      SUBMIT_FLOW_URL: "Removed",
+      LOOKUP_FLOW_URL: "",
+      SUBMIT_FLOW_URL: "",
       MAX_FILE_BYTES: 8 * 1024 * 1024,
       ALLOWED_FILE_TYPES: ["application/pdf", "image/jpeg", "image/png"]
     };
@@ -728,6 +735,9 @@
 
         if (controls instanceof RadioNodeList) {
           [...controls].forEach(control => control.checked = control.value === String(value));
+         } else if (controls.type === "date") {
+          // SharePoint Date Only: normalize an ISO date/time to YYYY-MM-DD.
+          controls.value = String(value).slice(0, 10);
         } else if (controls.type !== "file" && controls.type !== "checkbox") {
           controls.value = String(value);
         }
